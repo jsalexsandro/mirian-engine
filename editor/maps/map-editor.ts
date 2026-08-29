@@ -97,6 +97,7 @@ export function createMapEditor(data: MapData, io: MapEditorIO): HTMLElement {
   let playtestRunning = false
   let rafId = 0
   let lastGame: ReturnType<typeof createBrowserGame> | null = null
+  let playtestCleanup: Array<() => void> = []
 
   function categories(): Record<string, string> {
     const out: Record<string, string> = {}
