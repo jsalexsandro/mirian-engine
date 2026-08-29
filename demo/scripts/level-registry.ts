@@ -9,6 +9,7 @@ import {
 } from '../../src/core/map/map-data.ts'
 import { AnimatedSprite } from './animate.ts'
 import { BodyDraw } from './body-draw.ts'
+import { PlatformTilesDraw } from './platform-tiles.ts'
 import { EnemyContact, SlimeController } from './enemy.ts'
 import { SlimeDraw } from './slime-draw.ts'
 import { SlimeDust } from './slime-dust.ts'
@@ -26,13 +27,22 @@ function platformPrefab(): PrefabDef {
     props: [
       { key: 'oneWay', type: 'boolean', label: 'Atravessável por baixo' },
     ],
-    create(_ctx, data) {
+    create(ctx, data) {
       const oneWay = propBoolean(data.props, 'oneWay')
       const w = data.w ?? 100
       const h = data.h ?? 32
-      return new Entity('platform')
+      const groundSheet = ctx.extras['groundSheet'] as
+        | import('../../src/platform/browser/pixel-sprite.ts').PixelSpriteSheet
+        | undefined
+      const color = oneWay ? ONE_WAY : PLATFORM
+      const platform = new Entity('platform')
         .addComponent(new AABBCollider(w, h, Vec2.ZERO, oneWay))
-        .addComponent(new BodyDraw(oneWay ? ONE_WAY : PLATFORM))
+      if (groundSheet) {
+        platform.addComponent(new PlatformTilesDraw(groundSheet, { fallback: color }))
+      } else {
+        platform.addComponent(new BodyDraw(color))
+      }
+      return platform
     },
   }
 }

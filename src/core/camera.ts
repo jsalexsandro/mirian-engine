@@ -13,6 +13,8 @@ export class Camera2D {
   zoom = 1
   screenWidth: number
   screenHeight: number
+  /** Offset extra de renderização (ex.: tremores). Não afeta o follow. */
+  readonly shakeOffset = Vec2.ZERO
 
   private target: Entity | null = null
   private targetOffset = Vec2.ZERO
@@ -53,8 +55,12 @@ export class Camera2D {
 
   apply(renderer: Renderer): void {
     renderer.pushTransform(
-      Math.round(this.screenWidth / 2 - this.position.x),
-      Math.round(this.screenHeight / 2 - this.position.y),
+      Math.round(
+        this.screenWidth / 2 - this.position.x - this.shakeOffset.x
+      ),
+      Math.round(
+        this.screenHeight / 2 - this.position.y - this.shakeOffset.y
+      ),
       -this.rotation,
       this.zoom,
       this.zoom

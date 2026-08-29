@@ -61,6 +61,20 @@ export class Game {
     return this.loop.time
   }
 
+  /** Escala de tempo do mundo (1 = normal). */
+  get timeScale(): number {
+    return this.loop.timeScale
+  }
+
+  set timeScale(value: number) {
+    this.loop.timeScale = Math.max(0, value)
+  }
+
+  /** Congela o mundo (hitstop) por `seconds` de tempo real. */
+  freeze(seconds: number): void {
+    this.loop.freeze(seconds)
+  }
+
   loadScene(scene: Scene): void {
     if (this.currentScene === scene) return
     const from = this.currentScene

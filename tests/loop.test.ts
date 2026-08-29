@@ -79,3 +79,28 @@ test('dt permanece no último valor após stop', async () => {
   loop.stop()
   assert.ok(Math.abs(loop.dt - 0.0166) < 0.001 || loop.frame >= 1)
 })
+
+test('freeze (hitstop): dt 0 por N segundos reais e depois retoma', () => {
+  const { loop, calls } = makeLoop()
+  loop.freeze(0.03)
+  loop.tick()
+  assert.equal(loop.dt, 0, 'primeiro frame congelado')
+  loop.tick()
+  assert.equal(loop.dt, 0, 'segundo frame congelado')
+  loop.tick()
+  assert.equal(loop.dt, 0.0166, 'temporizador expirou, dt volta')
+  assert.equal(loop.time, 0.0166, 'tempo do mundo só avança após o freeze')
+  assert.equal(calls.length, 6, '3 ticks × update+draw')
+  assert.equal(calls[0]?.dt, 0)
+})
+
+test('timeScale 0.5c amortiza dt preservando o tempo do mundo', () => {
+  const { loop } = makeLoop()
+  loop.timeScale = 0.5
+  loop.tick()
+  assert.equal(loop.dt, 0.0083)
+  assert.equal(loop.time, 0.0083)
+  loop.timeScale = 2
+  loop.tick()
+  assert.equal(loop.dt, 0.0332)
+})

@@ -2,7 +2,7 @@
 
 Game engine onde **tudo é scripts**: a engine é um runtime mudo; scripts que estendem e chamam a API pública dão vida a tudo. Núcleo agnóstico (roda em navegador e Node), TypeScript puro, **zero dependências**.
 
-**Rodada atual:** 12 - Slime salta (concluida)
+**Rodada atual:** 16 - Juice (concluida)
 
 ## Como ler este plano
 
@@ -121,6 +121,42 @@ Mudanças na demo desta rodada: `demo/sprites/ground.mirian.ts` (pedra 20×20, 4
 | status | feature | resumo |
 |---|---|---|
 | [x] | `feat-refactor` | Passada de higiene: **`noUnusedLocals`/`noUnusedParameters`** ligados no tsconfig (herdado pelas 3 configs) e código morto removido (`_dt` nos hooks base, `pad`/`indent` órfãos no `emitPalette`, `half` no hazard, `data` sem uso no `coinPrefab`). **`ParticleEmitter` migrou** de `src/core/particles.ts` para `src/core/particle/emitter.ts` (consistência com `sprite/` e `map/`); wrapper privado `staticColliders` removido (delega direto para `PhysicsWorld.solidsOf`). Label do prefab do slime vira `Slime (salta e caça)`. E a **filosofia de arquitetura foi documentada** em `docs/architecture.md`: primitiva avulsa + wrapper fino de Component, e por que colisão é toda componente. Detalhe: `docs/implementations/feature-refactor.md`.
+## Features - Rodada 15: UI e plataformas
+
+| status | feature | resumo |
+|---|---|---|
+| [x] | `feat-ui` | Primitivas de **UI no core** (`src/core/ui/`), classe avulsa + Component (filosofia de `docs/architecture.md`): `TextLabel` (texto monoespaçado com `align` left/center/right via estimativa `len*size*0.6`), `Bar` (preenchimento com `ratio` clamp 0..1, `segments` para vidas, label opcional) e `Button` (hover, clique na **borda** de `mouse0`/`keyHeld` via `onPress`, `enabled`/`visible`). Exports em tripla via: `src/index.ts`, subpath `mirian-engine/ui`, espelho `src/ui/`. A **HUD da demo** foi reescrita com o kit (vidas em `Bar` segmentado + moedas em `TextLabel` + "RECOMEÇAR" `Button` no gameover/win). **Plataformas estilizadas**: `PlatformTilesDraw` auto-tile com a máscara de vizinhos do sprite `demo/sprites/ground.mirian.ts` (cima=1, direita=2, baixo=4, esquerda=8) usado no `platformPrefab` quando há `groundSheet`, com fallback para o retângulo sólido. Detalhe: `docs/implementations/feature-ui.md`.
+
+## Features - Rodada 16: Juice (tween, shake e hitstop)
+
+| status | feature | resumo |
+|---|---|---|
+| [x] | `feat-juice` | **Juice** no core: `src/core/tween.ts` (tween de número/Vec2 + `Easings`), **hitstop** via `Game.timeScale`/`freeze()` (cale o `dt` no `GameLoop`), `CameraShake` (offset decadente no `Camera2D`) e flash de dano por overlay `rgba`. A demo ganha "feel": dano congela o mundo + flash vermelho + shake, slime aterrissa com ripple, pulo/dash com tween. Testável headless. Detalhe: `docs/implementations/feature-juice.md`. |
+
+## Features - Rodada 17: Portas, chaves e interruptores
+
+| status | feature | resumo |
+|---|---|---|
+| [ ] | `feat-triggers` | `src/core/trigger-zone.ts` (overlap enter/exit com filtro + `once`/cooldown, eventos no `game.events`) e `SceneFlags` (estado de cena). A demo ganha interação de mundo: alavanca abrindo portão, cofre que exige N moedas e plataforma-armadilha ativada ao pisar. Detalhe: `docs/implementations/feature-triggers.md`. |
+
+## Features - Rodada 18: Combate (projéteis e knockback)
+
+| status | feature | resumo |
+|---|---|---|
+| [ ] | `feat-combat` | `src/core/projectile.ts` (bala: velocidade, vida, flags/dono) + `Knockback` (impulso no `RigidBody` respeitando i-frames). A demo ganha o prefab `turret` (slime-lançador com `Alarm`), dash atravessa projétil e impacto espalha partículas. Detalhe: `docs/implementations/feature-combat.md`. |
+
+## Features - Rodada 19: Diálogo e NPCs
+
+| status | feature | resumo |
+|---|---|---|
+| [ ] | `feat-dialog` | `src/core/ui/dialog-box.ts`: caixa com typewriter, fila de linhas e escolhas sobre o kit de UI; dados tipados. A demo ganha NPC tutorial (dash com 'e'), vendedor que cobra moedas (reusa `TriggerZone`) e placas de dica. Detalhe: `docs/implementations/feature-dialog.md`. |
+
+## Features - Rodada 20: Multi-nível e level select
+
+| status | feature | resumo |
+|---|---|---|
+| [ ] | `feat-level-select` | `src/core/game-flow.ts` (sessão: nível atual, vitórias) + `FadeOverlay` (fade via tween). `demo/maps/level2.mirian.ts`, cena de menu com grade de `Button` e transição com fade ao trocar de cena (progressão por sessão, sem persistência). Detalhe: `docs/implementations/feature-level-select.md`. |
+
 ## Features — Próximas rodadas
 
 | status | feature | resumo |

@@ -13,6 +13,8 @@ const DEFAULT_MAX_DELTA = 100
 
 export class GameLoop {
   readonly maxDeltaTime: number
+  /** Escala de tempo do mundo (1 = normal; 0.5 = meio-rápido). */
+  timeScale = 1
 
   private clock: Clock
   private update: FrameCallback
@@ -21,6 +23,7 @@ export class GameLoop {
   private frameCount = 0
   private elapsed = 0
   private lastDelta = 0
+  private freezeLeft = 0
 
   private running = false
   private timer: number | null = null
@@ -44,9 +47,22 @@ export class GameLoop {
     return this.lastDelta
   }
 
+  /** Congela o mundo (hitstop) por `seconds` de tempo real. O desenho
+   *  continua rodando a cada frame com `dt = 0`. */
+  freeze(seconds: number): void {
+    if (seconds > 0) this.freezeLeft = Math.max(this.freezeLeft, seconds)
+  }
+
   tick(): number {
     const raw = this.clock.tick()
-    const dt = Math.min(raw, this.maxDeltaTime) / 1000
+    const rawDt = Math.min(raw, this.maxDeltaTime) / 1000
+    let dt: number
+    if (this.freezeLeft > 0) {
+      this.freezeLeft = Math.max(0, this.freezeLeft - rawDt)
+      dt = 0
+    } else {
+      dt = rawDt * this.timeScale
+    }
     this.lastDelta = dt
     this.elapsed += dt
     this.frameCount++

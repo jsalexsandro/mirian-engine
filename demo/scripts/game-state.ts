@@ -10,6 +10,8 @@ export class GameState extends Component {
   phase: GamePhase = 'playing'
   spawn = Vec2.ZERO
   invulnerable = 0
+  /** Hook de efeito (juice): chamado sempre que o player sofre dano real. */
+  onDamage: ((state: GameState) => void) | null = null
 
   private pendingRemove: Entity[] = []
   private unsubscribeFrameEnd: (() => void) | null = null
@@ -44,6 +46,7 @@ export class GameState extends Component {
     } else {
       this.invulnerable = 1.2
     }
+    this.onDamage?.(this)
   }
 
   win(): void {

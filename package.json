@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js"
+    },
     "./browser": {
       "types": "./dist/platform/browser/index.d.ts",
       "import": "./dist/platform/browser/index.js"
