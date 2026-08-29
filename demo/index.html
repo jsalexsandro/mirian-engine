@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mirian Engine — Mini game</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: #10131a;
+        font-family: system-ui, sans-serif;
+      }
+      canvas {
+        border: 1px solid #232838;
+        background: #1b2130;
+      }
+      .hint {
+        text-align: center;
+        color: #6d7a90;
+        font-size: 13px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <canvas id="game" width="640" height="480"></canvas>
+      <div class="hint">WASD / setas para mover</div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

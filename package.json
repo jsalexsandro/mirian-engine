@@ -1,0 +1,37 @@
+{
+  "name": "mirian-engine",
+  "version": "0.1.0",
+  "description": "Game engine onde tudo é scripts. Núcleo agnóstico em TypeScript puro, zero dependências.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/platform/browser/index.d.ts",
+      "import": "./dist/platform/browser/index.js"
+    },
+    "./headless": {
+      "types": "./dist/platform/headless/index.d.ts",
+      "import": "./dist/platform/headless/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:demo": "tsc -p tsconfig.demo.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json && tsc -p tsconfig.demo.json --noEmit",
+    "test": "node --test tests/**/*.test.ts",
+    "serve": "npm run build && npm run build:demo && node server.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "typescript": "^5.6.0"
+  }
+}
