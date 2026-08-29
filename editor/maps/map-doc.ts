@@ -343,8 +343,13 @@ export function setTileSprite(
   if (spriteName && pixelData) {
     sprites[spriteName] = cloneSpriteData(pixelData)
   }
+  // remove sprites que não são mais referenciados pela palette
+  const used = new Set<string>()
+  for (const other of Object.values(palette)) if (other.sprite) used.add(other.sprite)
+  for (const k of Object.keys(sprites)) if (!used.has(k)) delete sprites[k]
   const next: MapDoc = { ...cloneMap(map), palette }
   if (Object.keys(sprites).length > 0) next.sprites = sprites
+  else delete next.sprites
   return next
 }
 
