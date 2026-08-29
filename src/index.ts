@@ -103,7 +103,28 @@ export { Button } from './core/ui/button.ts'
 export type { ButtonOptions } from './core/ui/button.ts'
 export { Flash } from './core/ui/flash.ts'
 export type { FlashOptions } from './core/ui/flash.ts'
+export { DialogBox } from './core/ui/dialog-box.ts'
+export type {
+  DialogBoxOptions,
+  DialogLine,
+  DialogChoice,
+  DialogPhase,
+} from './core/ui/dialog-box.ts'
+export { TriggerZone } from './core/trigger-zone.ts'
+export type { TriggerZoneOptions } from './core/trigger-zone.ts'
+export { SceneFlags } from './core/flags.ts'
 export { Easings, Tween, TweenVec } from './core/tween.ts'
 export type { EasingFn, TweenOptions } from './core/tween.ts'
 export { CameraShake } from './core/camera-shake.ts'
 export type { CameraShakeOptions } from './core/camera-shake.ts'
+export { Projectile } from './core/projectile.ts'
+export type { ProjectileOptions } from './core/projectile.ts'
+export { applyKnockback } from './core/knockback.ts'
+export type { KnockbackOptions } from './core/knockback.ts'
+export { Session, FadeOverlay, GameFlow } from './core/game-flow.ts'
+export type {
+  FadeOverlayOptions,
+  FadeOptions,
+  GameFlowOptions,
+  GameFlowPhase,
+} from './core/game-flow.ts'

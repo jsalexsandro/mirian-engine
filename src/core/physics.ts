@@ -8,7 +8,7 @@ export class AABBCollider extends Component {
   readonly height: number
   readonly offset: Vec2
   readonly oneWay: boolean
-  readonly solid: boolean
+  solid: boolean
 
   constructor(
     width = 32,

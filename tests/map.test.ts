@@ -253,7 +253,7 @@ test('demo: level.mirian.ts carrega via loader, com moedas do level (+ headless 
 
   const out = new MapSerializer().toObject(scene)
   assert.ok(out)
-  assert.equal(out.objects.length, 36, 'round-trip do level completo')
+  assert.equal(out.objects.length, 37, 'round-trip do level completo')
   assert.deepEqual(out.sprites, level.sprites, 'round-trip inclui sprites do mapa')
   assert.equal(out.palette[1]?.auto, 'ground', 'palette referencia o auto-tile')
 

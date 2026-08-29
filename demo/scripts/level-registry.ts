@@ -15,6 +15,7 @@ import { SlimeDraw } from './slime-draw.ts'
 import { SlimeDust } from './slime-dust.ts'
 import { Hazard, SpikeDraw } from './hazards.ts'
 import { CheckpointMarker, CoinPickup, Goal } from './pickups.ts'
+import { Turret } from './turret.ts'
 
 const PLATFORM = '#48597a'
 const ONE_WAY = '#2ecc71'
@@ -99,6 +100,26 @@ function enemyPrefab(): PrefabDef {
   }
 }
 
+function turretPrefab(): PrefabDef {
+  return {
+    type: 'turret',
+    category: 'enemy',
+    label: 'Turret (atirador)',
+    props: [
+      { key: 'dir', type: 'number', label: 'Sentido (1/-1)' },
+      { key: 'interval', type: 'number', label: 'Intervalo (s)', min: 0.3, max: 6 },
+      { key: 'speed', type: 'number', label: 'Velocidade do tiro', min: 60, max: 600 },
+    ],
+    create(ctx, _data) {
+      const dir = propNumber(ctx.props, 'dir', 1) >= 0 ? 1 : -1
+      const interval = propNumber(ctx.props, 'interval', 2.2)
+      const speed = propNumber(ctx.props, 'speed', 260)
+      return new Entity('turret')
+        .addComponent(new Turret({ dir, interval, speed }))
+    },
+  }
+}
+
 function coinPrefab(): PrefabDef {
   return {
     type: 'coin',
@@ -153,4 +174,5 @@ export function makeLevelRegistry(): PrefabRegistry {
     .register(coinPrefab())
     .register(checkpointPrefab())
     .register(goalPrefab())
+    .register(turretPrefab())
 }

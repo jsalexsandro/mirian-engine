@@ -1,5 +1,5 @@
 import { Component } from '../component.ts'
-import type { Color } from '../platform.ts'
+import type { Color, Renderer } from '../platform.ts'
 import { hexToRgba } from '../sprite/sprite-raster.ts'
 import { Easings, Tween } from '../tween.ts'
 
@@ -9,6 +9,8 @@ export interface FlashOptions {
   height?: number
   /** Duração padrão do fade (s). */
   duration?: number
+  /** Quem desenha é o `ScreenUI` (frameEnd, espaço da tela), não o `onDraw`. */
+  screenSpace?: boolean
 }
 
 /** Flash de tela (dano, coleta...): um `Tween` desvanece o alpha da cobertura.
@@ -17,6 +19,7 @@ export class Flash extends Component {
   readonly width: number
   readonly height: number
   readonly duration: number
+  readonly screenSpace: boolean
 
   private color: [number, number, number] = [255, 255, 255]
   private alpha = 0
@@ -27,6 +30,7 @@ export class Flash extends Component {
     this.width = options.width ?? 640
     this.height = options.height ?? 480
     this.duration = options.duration ?? 0.25
+    this.screenSpace = options.screenSpace ?? false
   }
 
   get active(): boolean {
@@ -54,10 +58,8 @@ export class Flash extends Component {
     }
   }
 
-  override onDraw(): void {
+  render(renderer: Renderer): void {
     if (this.alpha <= 0) return
-    const renderer = this.game.renderer
-    if (!renderer) return
     const [r, g, b] = this.color
     const a = Math.min(1, Math.max(0, this.alpha))
     renderer.fillRect(
@@ -67,5 +69,11 @@ export class Flash extends Component {
       this.height,
       `rgba(${r},${g},${b},${a})`
     )
+  }
+
+  override onDraw(): void {
+    if (this.screenSpace) return
+    const renderer = this.game.renderer
+    if (renderer) this.render(renderer)
   }
 }

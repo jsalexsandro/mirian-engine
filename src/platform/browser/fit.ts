@@ -75,6 +75,7 @@ export class CanvasFitter extends Component {
   }
 
   override onDestroy(): void {
+    if (!this.renderer) return
     window.removeEventListener('resize', this.onResize)
     this.renderer = null
   }

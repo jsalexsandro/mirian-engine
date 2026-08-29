@@ -9,6 +9,8 @@ export interface TextLabelOptions {
   size?: number
   color?: Color
   align?: TextAlign
+  /** Quem desenha é o `ScreenUI` (frameEnd, espaço da tela), não o `onDraw`. */
+  screenSpace?: boolean
 }
 
 /** Largura estimada de texto monoespaçado (mesma fonte do renderer). */
@@ -25,6 +27,7 @@ export class TextLabel extends Component {
   size: number
   color: Color
   align: TextAlign
+  screenSpace: boolean
 
   constructor(text: string, options: TextLabelOptions = {}) {
     super()
@@ -34,6 +37,7 @@ export class TextLabel extends Component {
     this.size = options.size ?? 16
     this.color = options.color ?? '#ffffff'
     this.align = options.align ?? 'left'
+    this.screenSpace = options.screenSpace ?? false
   }
 
   render(renderer: Renderer): void {
@@ -47,6 +51,7 @@ export class TextLabel extends Component {
   }
 
   override onDraw(): void {
+    if (this.screenSpace) return
     const renderer = this.game.renderer
     if (renderer) this.render(renderer)
   }

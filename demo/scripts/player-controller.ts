@@ -156,6 +156,11 @@ export class PlayerController extends Component {
     return this.facingDir
   }
 
+  /** Está no meio do dash (janela em que projéteis atravessam). */
+  get dashing(): boolean {
+    return this.dashTimer > 0
+  }
+
   private checkRespawn(state: GameState): void {
     if (state.lives >= this.lastLives) return
     this.lastLives = state.lives

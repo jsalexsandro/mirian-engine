@@ -2,7 +2,7 @@
 
 Game engine onde **tudo é scripts**: a engine é um runtime mudo; scripts que estendem e chamam a API pública dão vida a tudo. Núcleo agnóstico (roda em navegador e Node), TypeScript puro, **zero dependências**.
 
-**Rodada atual:** 16 - Juice (concluida)
+**Rodada atual:** 20 - Level select (concluida)
 
 ## Como ler este plano
 
@@ -137,25 +137,25 @@ Mudanças na demo desta rodada: `demo/sprites/ground.mirian.ts` (pedra 20×20, 4
 
 | status | feature | resumo |
 |---|---|---|
-| [ ] | `feat-triggers` | `src/core/trigger-zone.ts` (overlap enter/exit com filtro + `once`/cooldown, eventos no `game.events`) e `SceneFlags` (estado de cena). A demo ganha interação de mundo: alavanca abrindo portão, cofre que exige N moedas e plataforma-armadilha ativada ao pisar. Detalhe: `docs/implementations/feature-triggers.md`. |
+| [x] | `feat-triggers` | Triggers no core: `src/core/trigger-zone.ts` (zona de overlap com `onEnter`/`onExit` por callback, filtro de quem dispara, `once` e `cooldown`) e `SceneFlags` (flags de estado de cena: set/get/toggle/clear). `AABBCollider.solid` virou mutável (portões). A demo ganha interação de mundo: alavanca abrindo portão, cofre que exige N moedas (`GameState.spendCoins`) e plataforma-armadilha re-arnável ao pisar. Detalhe: `docs/implementations/feature-triggers.md`. |
 
 ## Features - Rodada 18: Combate (projéteis e knockback)
 
 | status | feature | resumo |
 |---|---|---|
-| [ ] | `feat-combat` | `src/core/projectile.ts` (bala: velocidade, vida, flags/dono) + `Knockback` (impulso no `RigidBody` respeitando i-frames). A demo ganha o prefab `turret` (slime-lançador com `Alarm`), dash atravessa projétil e impacto espalha partículas. Detalhe: `docs/implementations/feature-combat.md`. |
+| [x] | `feat-combat` | `src/core/projectile.ts` (`Projectile`: velocidade própria, `lifetime`, `owner`, filtro `hit`, `onHit`/`onExpire`; remoção segura no frameEnd) + `applyKnockback` (`src/core/knockback.ts`: impulso no `RigidBody` respeitando i-frames via predicate injectável). A demo ganha o prefab `turret` (slime-lançador com `Alarm`), `PlayerController.dashing` e o projétil atravessa o player no dash; impacto espalha partículas; tiro dá dano + knockback. Detalhe: `docs/implementations/feature-combat.md`. |
 
 ## Features - Rodada 19: Diálogo e NPCs
 
 | status | feature | resumo |
 |---|---|---|
-| [ ] | `feat-dialog` | `src/core/ui/dialog-box.ts`: caixa com typewriter, fila de linhas e escolhas sobre o kit de UI; dados tipados. A demo ganha NPC tutorial (dash com 'e'), vendedor que cobra moedas (reusa `TriggerZone`) e placas de dica. Detalhe: `docs/implementations/feature-dialog.md`. |
+| [x] | `feat-dialog` | `src/core/ui/dialog-box.ts`: caixa com typewriter, fila de linhas e escolhas sobre o kit de UI; dados tipados. A demo ganha NPC tutorial (dash com 'e'), vendedor que cobra moedas (reusa `TriggerZone`) e placas de dica. Detalhe: `docs/implementations/feature-dialog.md`. |
 
 ## Features - Rodada 20: Multi-nível e level select
 
 | status | feature | resumo |
 |---|---|---|
-| [ ] | `feat-level-select` | `src/core/game-flow.ts` (sessão: nível atual, vitórias) + `FadeOverlay` (fade via tween). `demo/maps/level2.mirian.ts`, cena de menu com grade de `Button` e transição com fade ao trocar de cena (progressão por sessão, sem persistência). Detalhe: `docs/implementations/feature-level-select.md`. |
+| [x] | `feat-level-select` | `src/core/game-flow.ts` (sessão: nível atual, vitórias) + `FadeOverlay` (fade via tween). `demo/maps/level2.mirian.ts`, cena de menu com grade de `Button` e transição com fade ao trocar de cena (progressão por sessão, sem persistência). Detalhe: `docs/implementations/feature-level-select.md`. |
 
 ## Features — Próximas rodadas
 

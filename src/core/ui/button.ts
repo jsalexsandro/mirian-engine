@@ -20,6 +20,9 @@ export interface ButtonOptions {
   keyHeld?: string
   visible?: boolean
   enabled?: boolean
+  /** Desenha fora do `onDraw` (espaço de mundo): quem renderiza é o
+   *  `ScreenUI`, no `frameEnd`, no espaço da tela. */
+  screenSpace?: boolean
 }
 
 /** Botão clicável: hover, clique esquerdo (`mouse0`) e tecla opcional.
@@ -40,6 +43,7 @@ export class Button extends Component {
   keyHeld: string
   visible: boolean
   enabled: boolean
+  screenSpace: boolean
 
   constructor(options: ButtonOptions = {}) {
     super()
@@ -58,6 +62,7 @@ export class Button extends Component {
     this.keyHeld = options.keyHeld ?? ''
     this.visible = options.visible ?? true
     this.enabled = options.enabled ?? true
+    this.screenSpace = options.screenSpace ?? false
   }
 
   get hovering(): boolean {
@@ -101,6 +106,7 @@ export class Button extends Component {
   }
 
   override onDraw(): void {
+    if (this.screenSpace) return
     const renderer = this.game.renderer
     if (renderer) this.render(renderer)
   }
