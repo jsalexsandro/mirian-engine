@@ -35,7 +35,11 @@ Salvar = `spriteToScript` → `PUT files/*path`; abrir = **parse** do `.mirian.t
 - **Paleta** — swatches por char (cor `#hex` + letra); editar cor recoloriza o
   char no sprite (`colorInput()` do design system); seleciona o char ativo.
 - **Playback** — play/stop anima o **próprio canvas do stage** com um clipe
-  (fps 5–24, `loop`); barra de seek sobe quando ativo.
+  (fps 5–24, `loop`); barra de seek sobe quando ativo. O preview toca o clipe
+  **`default`** (o que o editor sincroniza com todos os frames), caindo para
+  `idle` e depois para o primeiro declarado — nunca o 1º clipe bruto do
+  arquivo, que poderia ser um único frame (ex.: `fall`) e parecer "travado".
+  O thumbnail ativo acompanha o frame tocado no filmstrip.
 - **Filas** — filmstrip horizontal de frames + um clipe sob o grid: adicionar,
   duplicar, excluir e reordenar frames; o clipe referencia frames por índice
   e ganha campos `fps`/`loop` no fundo do fila.
@@ -52,6 +56,12 @@ com `undo/redo` reusando `history.ts`:
 | Palette | `setPaletteColor(doc, char, hex)` |
 | Resize | `resize(doc, w, h, anchor)` *(refino)* |
 | Clip | `setClip(doc, name, frames, fps, loop)` / `removeClip(doc, name)` |
+
+O clipe `default` é "sincronizado com a sequência inteira de frames": ao
+excluir um frame (`removeFrame`), se o `default` ficar vazio ele é **re-criado
+sobre os frames restantes** (em vez de ser dropado) — mantém o round-trip
+válido e coerente com o editor, que sempre re-sincroniza via `defaultClip`.
+Clientes nomeados esvaziados pela remoção continuam sendo descartados.
 
 Conversão: `spriteToScript(doc)` (salvar) e `parseSpriteScript(text)`
 (abrir). Toda op sai validada por `validateSprite` — round-trip garantido.

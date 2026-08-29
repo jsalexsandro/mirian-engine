@@ -939,6 +939,14 @@ select.ds-input {
   margin-bottom: var(--ds-space-3);
 }
 
+/* Largura/altura lado a lado no diálogo "novo sprite". */
+.work__dims {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-1);
+}
+
 .work__stat {
   padding: var(--ds-space-3);
   border: 1px solid var(--ds-border);

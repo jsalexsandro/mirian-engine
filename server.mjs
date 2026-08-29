@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { watch } from 'node:fs'
 import { dirname, extname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -19,6 +20,67 @@ const CONTENT = join(ROOT, 'content')
 // A demo do jogo é um material de estudo: NÃO sobe por padrão. Habilite com
 // `npm run serve:demo` (ou PORT=... node server.mjs --demo).
 const DEMO = process.argv.includes('--demo') || process.env.MIRIAN_DEMO === '1'
+
+// Live reload (browser): o servidor observa os artefatos servidos (build + os
+// HTML/CSS do editor) e, quando mudam, notifica os clientes via SSE para
+// recarregarem sozinhos. Desligue com MIRIAN_LIVE=0.
+const LIVE = process.env.MIRIAN_LIVE !== '0'
+const liveClients = new Set()
+
+function sendReload() {
+  for (const res of liveClients) {
+    try {
+      res.write('data: reload\n\n')
+    } catch {
+      liveClients.delete(res)
+    }
+  }
+}
+
+function setupWatcher() {
+  if (!LIVE) return
+  let pending = null
+  function notify() {
+    // debounce curto: agrupa picos de escrita do tsc/build
+    if (pending) return
+    pending = setTimeout(() => {
+      pending = null
+      sendReload()
+    }, 80)
+  }
+  const targets = [join(ROOT, 'build')]
+  for (const dir of targets) {
+    try {
+      watch(dir, { recursive: true }, notify)
+    } catch {
+      // build/ pode não existir ainda (primeiro `serve`); ignora
+    }
+  }
+  // os assets-fonte (HTML/CSS) também disparam reload
+  for (const f of ['editor/index.html', 'editor/styles.css']) {
+    try {
+      watch(join(ROOT, f), notify)
+    } catch {
+      // arquivo ausente (ex. antes do build) — ignora
+    }
+  }
+}
+
+let _watcher = null
+function ensureWatcher() {
+  if (_watcher) return
+  setupWatcher()
+  _watcher = true
+}
+
+const LIVE_RELOAD_SCRIPT =
+  '<script>new EventSource("/__livereload").addEventListener("reload",function(){location.reload()});</script>'
+
+function injectLiveReload(html) {
+  if (!LIVE) return html
+  if (html.includes('__livereload')) return html
+  return html.replace('</head>', LIVE_RELOAD_SCRIPT + '</head>')
+}
 
 const SLUG_RX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const TEMPLATES = new Set(['platformer', 'empty'])
@@ -267,6 +329,20 @@ const server = createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname)
     let rel = pathname.replace(/^\/+/, '')
 
+    // Live reload via SSE: mantém a conexão aberta e empurra `data: reload`.
+    if (rel === '__livereload') {
+      ensureWatcher()
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      })
+      res.write(': connected\n\n')
+      liveClients.add(res)
+      req.on('close', () => liveClients.delete(res))
+      return
+    }
+
     if (rel.startsWith('api/') || rel === 'api') {
       await handleApi(req, res, pathname)
       return
@@ -293,8 +369,9 @@ const server = createServer(async (req, res) => {
 
     const data = await readFile(join(ROOT, rel))
     const type = MIME[extname(rel).toLowerCase()] ?? 'application/octet-stream'
+    const body = type === 'text/html; charset=utf-8' ? injectLiveReload(data.toString('utf8')) : data
     res.writeHead(200, { 'Content-Type': type })
-    res.end(data)
+    res.end(body)
   } catch (err) {
     if (err instanceof Error && err.message === 'ENOENT') {
       sendText(res, 404, 'nao encontrado')
@@ -307,5 +384,7 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   const demo = DEMO ? ` · demo (estudo) http://localhost:${PORT}/demo/` : ''
-  console.log(`Mirian GameEditor: http://localhost:${PORT}${demo}`)
+  const live = LIVE ? ' · live reload on' : ''
+  console.log(`Mirian GameEditor: http://localhost:${PORT}${demo}${live}`)
+  ensureWatcher()
 })

@@ -153,7 +153,7 @@ export function removeFrame(sprite: SpriteDoc, frameIndex: number): SpriteDoc {
   const frame = sprite.frames[frameIndex]
   if (!frame) throw new Error(`Frame ${frameIndex} não existe.`)
   const frames = sprite.frames.filter((_, i) => i !== frameIndex).map((f) => ({ rows: [...f.rows] }))
-  const animations = adjustClipsAfterRemove(sprite.animations ?? {}, frameIndex)
+  const animations = adjustClipsAfterRemove(sprite.animations ?? {}, frameIndex, frames.length)
   return { ...sprite, frames, animations }
 }
 
@@ -173,7 +173,8 @@ export function moveFrame(
 
 function adjustClipsAfterRemove(
   animations: NonNullable<PixelSpriteData['animations']>,
-  removed: number
+  removed: number,
+  frameCount: number
 ): PixelSpriteData['animations'] {
   const next: NonNullable<PixelSpriteData['animations']> = {}
   for (const [name, clip] of Object.entries(animations)) {
@@ -182,6 +183,14 @@ function adjustClipsAfterRemove(
       .map((i) => (i > removed ? i - 1 : i))
     if (frames.length > 0) {
       const c: SpriteAnimation = { frames }
+      if (clip.fps !== undefined) c.fps = clip.fps
+      if (clip.loop !== undefined) c.loop = clip.loop
+      next[name] = c
+    } else if (name === 'default') {
+      // O clipe `default` é "sincronizado com a sequência inteira de frames"
+      // (UX R2): se a remoção esvazia ele, re-cria sobre os frames restantes
+      // em vez de dropar — mantém o round-trip válido e coerente com o editor.
+      const c: SpriteAnimation = { frames: Array.from({ length: frameCount }, (_, i) => i) }
       if (clip.fps !== undefined) c.fps = clip.fps
       if (clip.loop !== undefined) c.loop = clip.loop
       next[name] = c

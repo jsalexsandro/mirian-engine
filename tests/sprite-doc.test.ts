@@ -174,17 +174,19 @@ test('parseSpriteScript rejeita arquivos malformados com mensagem amigável', ()
 })
 
 test('clone + ops nunca deixam doc inválido (validação do core)', () => {
-  let s = defaultClip(makeSprite(), 10, true)
+  let doc = defaultClip(newSprite('hero', 4, 3), 10, true)
   const ops = [
-    (d: ReturnType<typeof makeSprite>) => setPixel(d, 0, 0, 0, 'A'),
-    (d: ReturnType<typeof makeSprite>) => addFrame(d),
-    (d: ReturnType<typeof makeSprite>) => dupFrame(d, 0),
-    (d: ReturnType<typeof makeSprite>) => moveFrame(d, 1, -1),
-    (d: ReturnType<typeof makeSprite>) => removeFrame(d, 0),
+    (d: ReturnType<typeof newSprite>) => setPixel(d, 0, 0, 0, 'A'),
+    (d: ReturnType<typeof newSprite>) => addFrame(d),
+    (d: ReturnType<typeof newSprite>) => dupFrame(d, 0),
+    (d: ReturnType<typeof newSprite>) => moveFrame(d, 1, -1),
+    (d: ReturnType<typeof newSprite>) => removeFrame(d, 0),
   ]
+  // cada op constrói sobre o resultado anterior; nenhuma deixa doc inválido
   for (const op of ops) {
-    const next = op(s)
-    const r = validateSprite(next)
+    doc = op(doc)
+    const r = validateSprite(doc)
     assert.equal(r.valid, true)
+    assert.ok(doc.frames.length >= 1, 'sprite sempre mantém ao menos 1 frame')
   }
 })

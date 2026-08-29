@@ -202,6 +202,28 @@ export function textInput(opts: TextInputOpts = {}): HTMLInputElement {
   })
 }
 
+export interface NumberInputOpts {
+  value?: number
+  min?: number
+  max?: number
+  oninput?: (e: Event) => void
+  onchange?: (e: Event) => void
+  class?: string
+}
+
+export function numberInput(opts: NumberInputOpts = {}): HTMLInputElement {
+  return h('input', {
+    class: cls('ds-input ds-input--number', opts.class),
+    type: 'number',
+    value: opts.value !== undefined ? String(opts.value) : undefined,
+    min: opts.min !== undefined ? String(opts.min) : undefined,
+    max: opts.max !== undefined ? String(opts.max) : undefined,
+    step: '1',
+    oninput: opts.oninput,
+    onchange: opts.onchange,
+  })
+}
+
 export interface SelectOpts<T extends string> {
   options: Array<{ value: T; label: string }>
   value?: T

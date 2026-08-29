@@ -214,16 +214,32 @@ export function createSpriteEditor(data: SpriteDoc, io: SpriteEditorIO): HTMLEle
 
   /* ---------- playback ---------- */
 
+  // O clipe a tocar no preview do stage: prioriza o `default` (que o editor
+  // sincroniza com todos os frames), depois `idle`, depois o primeiro. Sem
+  // isso o `SpriteAnimator` começaria no 1º clipe declarado no arquivo (ex.
+  // `fall`, um frame só) e o play pareceria travado.
+  function setupAnimator(): SpriteAnimator {
+    const animator = new SpriteAnimator(doc)
+    const anims = doc.animations ?? {}
+    const keys = Object.keys(anims)
+    if (anims.default) animator.play('default')
+    else if (anims.idle) animator.play('idle')
+    else if (keys.length > 0) animator.play(keys[0]!)
+    return animator
+  }
+
   function play(): void {
     if (playing) return
     if (doc.frames.length < 2) {
       io.message('Adicione mais de um frame para animar.', 'info')
       return
     }
-    animator = new SpriteAnimator(doc)
+    animator = setupAnimator()
     playing = true
     lastTs = 0
+    frameIdx = animator.frame
     renderTransport()
+    renderDoc()
     rafId = requestAnimationFrame(tick)
   }
 
@@ -244,6 +260,7 @@ export function createSpriteEditor(data: SpriteDoc, io: SpriteEditorIO): HTMLEle
     if (f !== frameIdx) {
       frameIdx = f
       updateFrameLabel()
+      renderThumbs()
     }
     drawStage(frameIdx)
     rafId = requestAnimationFrame(tick)

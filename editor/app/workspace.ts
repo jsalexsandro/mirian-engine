@@ -8,6 +8,7 @@ import {
   h,
   icon,
   listItem,
+  numberInput,
   panel,
   textInput,
   toast,
@@ -105,6 +106,13 @@ export function buildWorkspace(
   function newSpriteFlow(): void {
     let handle: { close: () => void } = { close: () => undefined }
     const nameInput = textInput({ placeholder: 'ex.: player', autofocus: true })
+    const widthInput = numberInput({ value: 16, min: 1, max: 64 })
+    const heightInput = numberInput({ value: 16, min: 1, max: 64 })
+    const clampDim = (v: string, fallback: number): number => {
+      const n = Math.round(Number(v))
+      if (!Number.isFinite(n)) return fallback
+      return Math.max(1, Math.min(64, n))
+    }
     handle = dialog({
       title: 'Novo sprite',
       icon: 'sprite',
@@ -112,8 +120,14 @@ export function buildWorkspace(
         field({
           label: 'Nome do sprite',
           control: nameInput,
-          hint: 'Grade 16×16 transparente; o arquivo entra em sprites/ e vira asset no manifesto.',
+          hint: 'O arquivo entra em sprites/ e vira asset no manifesto.',
         }),
+        h(
+          'div',
+          { class: 'work__dims' },
+          field({ label: 'Largura (px)', control: widthInput }),
+          field({ label: 'Altura (px)', control: heightInput })
+        ),
       ],
       actions: [
         button({ label: 'Cancelar', onclick: () => handle.close() }),
@@ -124,12 +138,14 @@ export function buildWorkspace(
           onclick: () => {
             const name = nameInput.value.trim() || 'sprite'
             const nameSlug = slugify(name)
+            const width = clampDim(widthInput.value, 16)
+            const height = clampDim(heightInput.value, 16)
             void (async () => {
               try {
                 const path = `sprites/${nameSlug}.mirian.ts`
                 await projectStore.saveFile(m.slug, {
                   path,
-                  content: toScript(newSprite(name, 16, 16)) + '\n',
+                  content: toScript(newSprite(name, width, height)) + '\n',
                 })
                 const now = new Date().toISOString()
                 await projectStore.saveFile(m.slug, {
