@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mirian GameEditor</title>
+    <link rel="stylesheet" href="/editor/styles.css" />
+    <script>
+      (function () {
+        var t = null
+        try {
+          t = localStorage.getItem('mirian:theme')
+        } catch (e) {}
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/editor/main.js"></script>
+  </body>
+</html>

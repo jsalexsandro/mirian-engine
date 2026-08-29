@@ -2,13 +2,15 @@
 
 Game engine onde **tudo é scripts**: a engine é um runtime mudo; scripts que estendem e chamam a API pública dão vida a tudo. Núcleo agnóstico (roda em navegador e Node), TypeScript puro, **zero dependências**.
 
-**Rodada atual:** 20 - Level select (concluida)
+**Rodada atual:** 21 - GameEditor / IDE (R0 fundação+design system e R1 projetos entregues — persistência em **disco via Node**: `content/<slug>` por API REST; R2 Sprite Editor em andamento)
 
 ## Como ler este plano
 
 - Cada feature tem um arquivo denso em `docs/implementations/feature-<nome>.md`
 - `[x]` = implementado :: `[ ]` = pendente
 - O `plan.md` é o índice (visão de relance); o `implementations/` é o detalhe
+- **O estúdio (GameEditor) é grande demais para um arquivo único** — vive em
+  `docs/studio/` (`plan.md` = plano completo; `feature-<módulo>.md` = detalhe)
 
 ## Features — Rodada 1: Núcleo da API
 
@@ -157,12 +159,23 @@ Mudanças na demo desta rodada: `demo/sprites/ground.mirian.ts` (pedra 20×20, 4
 |---|---|---|
 | [x] | `feat-level-select` | `src/core/game-flow.ts` (sessão: nível atual, vitórias) + `FadeOverlay` (fade via tween). `demo/maps/level2.mirian.ts`, cena de menu com grade de `Button` e transição com fade ao trocar de cena (progressão por sessão, sem persistência). Detalhe: `docs/implementations/feature-level-select.md`. |
 
-## Features — Próximas rodadas
+## Features — Rodada 21: GameEditor (IDE)
 
 | status | feature | resumo |
 |---|---|---|
-| [ ] | `feat-editor` | **Ambient Editor** p/ Mirian Map (`<canvas>` procedural): paletta + inspector a partir dos `PrefabDef`, save/publish como `.mirian.ts` via `MapSerializer` |
-| [ ] | `feat-sprite-editor` | Editor de sprite: grade + paleta por char sobre `PixelSpriteData`, live re-raster e save `.mirian.ts` via `spriteToScript` |
+| [ ] | `feat-studio` | **GameEditor**: o programa oficial da engine — IDE web local completa (zero deps, UI DOM/canvas em TS puro) para criar jogos sobre a **API** (todo asset vira script `.mirian.ts`; o editor edita e emite os mesmos arquivos escritos hoje à mão). **Tela principal = criação de projeto** (home com recentes + assistente de novo projeto + manifest `project.mirian.json`). Persistência em **disco via Node** (`content/<slug>` por API REST; IndexedDB descartado). Roadmap: R0 fundação + design system → R1 projetos (tela principal) → R2 Sprite Editor → R3 Map Editor + playtest → R4+ servir, exportar e rodar projeto. Reusa o core em tudo (validators, serializers, `PrefabRegistry`, rasterize, `Game`). Plano completo: `docs/studio/plan.md` · módulos: `docs/studio/feature-projects.md` (R1) e `docs/studio/feature-sprite-editor.md` (R2). Design system padrão: `docs/studio/design-system.md`. |
+
+## Features — Próximas rodadas
+
+**Nota:** os itens `feat-editor` (Ambient Editor) e `feat-sprite-editor` abaixo
+foram **subsumidos pelo GameEditor** (`feat-studio`, Rodada 21 — os editores
+nascem como módulos da IDE, não como demos avulsas). Mantidos aqui apenas como
+referência de intenção original até serem entregues dentro da IDE.
+
+| status | feature | resumo |
+|---|---|---|
+| [ ] | `feat-editor` | *(subsumido pela IDE)* Ambient Editor p/ Mirian Map (`<canvas>` procedural): paletta + inspector a partir dos `PrefabDef`, save/publish como `.mirian.ts` via `MapSerializer` → vira **Map Editor** no GameEditor |
+| [ ] | `feat-sprite-editor` | *(subsumido pela IDE)* Editor de sprite: grade + paleta por char sobre `PixelSpriteData`, live re-raster e save `.mirian.ts` via `spriteToScript` → vira **Sprite Editor** no GameEditor |
 | [ ] | `feat-audio` | Sistema de som/efeitos na engine (hoje: `CanvasAssets.loadAudio`) |
 | [ ] | `feat-3d` | Salto para a terceira dimensão (rasterização projetiva) |
 
@@ -188,8 +201,15 @@ game.run()
 
 O mesmo `Player` roda sem mudar uma linha no navegador e no Node (testado em `tests/demo-integration.test.ts`); a versão do jogo sem tela usa `createHeadlessGame` de `mirian-engine/headless`.
 
-## Rodar a demo
+## Rodar o estúdio (GameEditor)
 
 ```bash
-npm run serve   # build + build:demo + abre http://localhost:8000
+npm run studio   # build + build:editor + serve — localhost:8000 abre o GameEditor
+```
+
+A demo do jogo é material de **estudo** e NÃO sobe por padrão (localhost é do
+estúdio). Para estudá-la, habilite explicitamente:
+
+```bash
+npm run serve:demo   # + build:demo — demo em http://localhost:8000/demo/
 ```

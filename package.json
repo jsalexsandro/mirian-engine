@@ -30,9 +30,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "build:demo": "tsc -p tsconfig.demo.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json && tsc -p tsconfig.demo.json --noEmit",
+    "build:editor": "tsc -p tsconfig.editor.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.tests.json && tsc -p tsconfig.demo.json --noEmit && tsc -p tsconfig.editor.json --noEmit",
     "test": "node --test tests/**/*.test.ts",
-    "serve": "npm run build && npm run build:demo && node server.mjs"
+    "serve": "npm run build && npm run build:editor && node server.mjs",
+    "serve:demo": "npm run build && npm run build:demo && npm run build:editor && node server.mjs --demo",
+    "studio": "npm run serve"
   },
   "devDependencies": {
     "@types/node": "^26.4.0",
