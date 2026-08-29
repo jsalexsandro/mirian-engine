@@ -358,6 +358,36 @@ export function tileSpriteName(map: MapDoc, index: number): string | null {
   return map.palette[index]?.sprite ?? null
 }
 
+export interface TileSpriteOption {
+  name: string
+  sprite: PixelSpriteData
+  /** Já está embutido no próprio mapa (fluente apenas deste doc). */
+  embedded: boolean
+}
+
+/**
+ * Opções de sprite para texturizar um tile: os sprites do projeto (arquivos
+ * `sprites/*.mirian.ts`) em primeiro lugar, mais os que já estão **embutidos
+ * no doc** (`MapData.sprites`) — mapa autocontido não perde a textura ao ser
+ * reaberto só porque o sprite não é um arquivo do projeto. Projeto vence em
+ * caso de nome duplicado.
+ */
+export function tileSpriteOptions(
+  map: MapDoc,
+  projectSprites: Array<{ name: string; sprite: PixelSpriteData }>
+): TileSpriteOption[] {
+  const out: TileSpriteOption[] = []
+  const seen = new Set<string>()
+  for (const s of projectSprites) {
+    out.push({ name: s.name, sprite: s.sprite, embedded: false })
+    seen.add(s.name)
+  }
+  for (const [name, sprite] of Object.entries(map.sprites ?? {})) {
+    if (!seen.has(name)) out.push({ name, sprite, embedded: true })
+  }
+  return out
+}
+
 export function addTile(map: MapDoc, color: string = '#4a5a78'): MapDoc {
   const index = nextTileIndex(map)
   if (index === null) throw new Error('Palette lotada.')

@@ -37,6 +37,7 @@ import {
   setTileSprite,
   tileAt,
   tileSpriteName,
+  tileSpriteOptions,
   toScript,
   type MapDoc,
 } from './map-doc.ts'
@@ -401,16 +402,16 @@ export function createMapEditor(data: MapData, io: MapEditorIO): HTMLElement {
 
   function renderPaletteSprite(): void {
     const current = tileSpriteName(doc, activeTile)
-    const options: Array<{ value: string; label: string }> = [
-      { value: '', label: 'Nenhum (cor sólida)' },
-      ...projectSprites.map((s) => ({ value: s.name, label: s.name })),
-    ]
+    const options = tileSpriteOptions(doc, projectSprites)
     const sel = selectInput({
-      options,
+      options: [
+        { value: '', label: 'Nenhum (cor sólida)' },
+        ...options.map((o) => ({ value: o.name, label: o.embedded ? `${o.name} (embutido)` : o.name })),
+      ],
       value: current ?? '',
       onchange: (e) => {
         const name = (e.target as HTMLSelectElement).value
-        const found = projectSprites.find((s) => s.name === name)
+        const found = options.find((o) => o.name === name)
         apply(setTileSprite(doc, activeTile, name ? name : null, found ? found.sprite : null))
       },
     })

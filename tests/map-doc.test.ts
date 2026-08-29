@@ -28,6 +28,7 @@ import {
   setTileSprite,
   tileAt,
   tileSpriteName,
+  tileSpriteOptions,
   toScript,
   type MapDoc,
 } from '../editor/maps/map-doc.ts'
@@ -276,6 +277,56 @@ test('setTileSprite embute sprite e faz round-trip (toScript → parseMapScript)
   // clonar não compartilha o sprites (imutabilidade)
   const c = cloneMap(doc)
   assert.notEqual(c.sprites?.ground, doc.sprites?.ground)
+})
+
+test('tileSpriteOptions: projeto primeiro; embutidos não-repetidos não se perdem', () => {
+  const sprite: PixelSpriteData = {
+    version: 1,
+    name: 'ground',
+    palette: { a: '#3a4a66' },
+    frames: [{ rows: ['aa'] }],
+  }
+  const embeddedOnly: PixelSpriteData = {
+    version: 1,
+    name: 'wall',
+    palette: { a: '#556' },
+    frames: [{ rows: ['aa'] }],
+  }
+  const project = [
+    { name: 'ground', sprite },
+    { name: 'coin', sprite: embeddedOnly },
+  ]
+  // sem sprite embutido: só o projeto
+  assert.deepEqual(
+    tileSpriteOptions(makeMap(), project).map((o) => ({ name: o.name, embedded: o.embedded })),
+    [
+      { name: 'ground', embedded: false },
+      { name: 'coin', embedded: false },
+    ]
+  )
+  // mapa autocontido com sprites fora do projeto: eles aparecem como embutidos
+  let doc = makeMap()
+  doc = setTileSprite(doc, 1, 'wall', embeddedOnly)
+  const withWall = tileSpriteOptions(doc, project)
+  assert.deepEqual(
+    withWall.map((o) => ({ name: o.name, embedded: o.embedded })),
+    [
+      { name: 'ground', embedded: false },
+      { name: 'coin', embedded: false },
+      { name: 'wall', embedded: true },
+    ]
+  )
+  // opção embutida carrega o dado do próprio doc (para não apagar a textura)
+  const wall = withWall.find((o) => o.name === 'wall')
+  assert.equal(wall?.embedded, true)
+  assert.deepEqual(wall?.sprite?.frames, embeddedOnly.frames)
+  // trocar o tile para um nome do projeto prunea o sprite órfão 'wall' e
+  // re-embute com o dado do projeto (projeto vence, sem duplicar)
+  doc = setTileSprite(doc, 1, 'ground', embeddedOnly)
+  const opts = tileSpriteOptions(doc, project)
+  assert.equal(opts.filter((o) => o.name === 'ground').length, 1)
+  assert.deepEqual(opts.find((o) => o.name === 'ground'), { name: 'ground', sprite, embedded: false })
+  assert.equal(opts.some((o) => o.name === 'wall'), false)
 })
 
 test('clone + ops nunca deixam doc inválido (validação do core)', () => {
