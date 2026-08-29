@@ -20,6 +20,8 @@ import { slugify } from '../projects/manifest.ts'
 import { mount } from './dom.ts'
 import { createSpriteEditor } from '../sprites/sprite-editor.ts'
 import { newSprite, parseSpriteScript, toScript } from '../sprites/sprite-doc.ts'
+import { createMapEditor, type MapEditorSprite } from '../maps/map-editor.ts'
+import { newMap, parseMapScript, toScript as mapToScript } from '../maps/map-doc.ts'
 
 export interface WorkspaceApi {
   onHome: () => void
@@ -68,6 +70,21 @@ export function buildWorkspace(
     return project.files
   }
 
+  /** Sprites do projeto parsados, para o editor de mapa texturizar tiles. */
+  function mapEditorSprites(): MapEditorSprite[] {
+    const out: MapEditorSprite[] = []
+    for (const f of filesOf('sprites')) {
+      try {
+        const sprite = parseSpriteScript(f.content)
+        const base = f.path.split('/').pop()?.replace(/\.mirian\.ts$/, '') ?? ''
+        if (base) out.push({ name: base, sprite })
+      } catch {
+        /* sprite inválido: não bloqueia o mapa */
+      }
+    }
+    return out
+  }
+
   async function openSprite(path: string): Promise<void> {
     const file = await projectStore.readFile(m.slug, path)
     if (!file) {
@@ -101,6 +118,109 @@ export function buildWorkspace(
     } catch (err) {
       toast(errMsg(err), 'danger')
     }
+  }
+
+  async function openMap(path: string): Promise<void> {
+    const file = await projectStore.readFile(m.slug, path)
+    if (!file) {
+      toast('Arquivo não encontrado.', 'danger')
+      return
+    }
+    let doc
+    try {
+      doc = parseMapScript(file.content)
+    } catch (err) {
+      toast(errMsg(err), 'danger')
+      return
+    }
+    const editor = createMapEditor(doc, {
+      onSave: (content) => void saveMap(path, content),
+      onDirty: () => undefined,
+      message: (msg, kind) => toast(msg, kind),
+      sprites: mapEditorSprites(),
+    })
+    setActiveActivity('maps')
+    mount(main, editor)
+  }
+
+  async function saveMap(path: string, content: string): Promise<void> {
+    try {
+      await projectStore.saveFile(m.slug, { path, content })
+      const now = new Date().toISOString()
+      await projectStore.saveFile(m.slug, {
+        path: 'project.mirian.json',
+        content: JSON.stringify({ ...project.manifest, updatedAt: now }, null, 2) + '\n',
+      })
+    } catch (err) {
+      toast(errMsg(err), 'danger')
+    }
+  }
+
+  function newMapFlow(): void {
+    let handle: { close: () => void } = { close: () => undefined }
+    const nameInput = textInput({ placeholder: 'ex.: level1', autofocus: true })
+    const widthInput = numberInput({ value: 16, min: 1 })
+    const heightInput = numberInput({ value: 9, min: 1 })
+    const tileSizeInput = numberInput({ value: 40, min: 1 })
+    handle = dialog({
+      title: 'Novo mapa',
+      icon: 'map',
+      children: [
+        field({
+          label: 'Nome do mapa',
+          control: nameInput,
+          hint: 'O arquivo entra em maps/ e vira asset no manifesto.',
+        }),
+        h(
+          'div',
+          { class: 'work__dims' },
+          field({ label: 'Largura (colunas)', control: widthInput }),
+          field({ label: 'Altura (linhas)', control: heightInput }),
+          field({ label: 'Tamanho do tile (px)', control: tileSizeInput })
+        ),
+      ],
+      actions: [
+        button({ label: 'Cancelar', onclick: () => handle.close() }),
+        button({
+          variant: 'primary',
+          icon: 'map',
+          label: 'Criar',
+          onclick: () => {
+            const name = nameInput.value.trim() || 'mapa'
+            const nameSlug = slugify(name)
+            const cols = Math.max(1, Math.round(Number(widthInput.value) || 16))
+            const rows = Math.max(1, Math.round(Number(heightInput.value) || 9))
+            const tileSize = Math.max(1, Math.round(Number(tileSizeInput.value) || 40))
+            void (async () => {
+              try {
+                const path = `maps/${nameSlug}.mirian.ts`
+                await projectStore.saveFile(m.slug, {
+                  path,
+                  content: mapToScript(newMap(name, cols, rows, tileSize)) + '\n',
+                })
+                const now = new Date().toISOString()
+                await projectStore.saveFile(m.slug, {
+                  path: 'project.mirian.json',
+                  content:
+                    JSON.stringify(
+                      { ...project.manifest, assets: [...project.manifest.assets, path], updatedAt: now },
+                      null,
+                      2
+                    ) + '\n',
+                })
+                handle.close()
+                toast('Mapa criado.')
+                await api.onRefresh()
+                void openMap(path)
+              } catch (err) {
+                toast(errMsg(err), 'danger')
+              }
+            })()
+          },
+        }),
+      ],
+    })
+    nameInput.focus()
   }
 
   function newSpriteFlow(): void {
@@ -187,7 +307,7 @@ export function buildWorkspace(
                 f.path.startsWith('sprites/')
                   ? () => void openSprite(f.path)
                   : f.path.startsWith('maps/')
-                    ? () => api.onOpenMap(f.path)
+                    ? () => void openMap(f.path)
                     : undefined,
             })
           ),
@@ -259,12 +379,13 @@ export function buildWorkspace(
       panel({
         title: 'Mapas',
         icon: 'map',
+        actions: [btnIcon('plus', { title: 'Novo mapa', onclick: newMapFlow })],
         children:
           filesOf('maps').length > 0
             ? filesOf('maps').map((f) =>
-                listItem({ icon: 'map', primary: f.path, onclick: () => api.onOpenMap(f.path) })
+                listItem({ icon: 'map', primary: f.path, onclick: () => void openMap(f.path) })
               )
-            : [h('div', { class: 'work__file-none', text: 'Sem mapas ainda.' })],
+            : [h('div', { class: 'work__file-none', text: 'Sem mapas ainda — crie um.' })],
       })
     )
     main.replaceChildren(
@@ -274,7 +395,8 @@ export function buildWorkspace(
         emptyState({
           icon: 'map',
           title: 'Map Editor',
-          hint: 'Chega na Rodada R3, com playtest dentro do editor. Enquanto isso, o mapa do template está em maps/level.mirian.ts.',
+          hint: 'Clique num mapa (ou crie um novo) para abrir a grade de tiles, camadas, objetos, zonas, spawns e o playtest dentro do editor.',
+          action: button({ variant: 'primary', icon: 'plus', label: 'Novo mapa', onclick: newMapFlow }),
         })
       )
     )

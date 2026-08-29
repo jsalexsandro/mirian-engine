@@ -114,6 +114,8 @@ const level: MapData = {
         ${MAP_SKY},
         ${MAP_SKY},
         ${MAP_SKY},
+        ${MAP_SKY},
+        ${MAP_SKY},
         ${MAP_LEDGE},
         ${MAP_GROUND}
       ]

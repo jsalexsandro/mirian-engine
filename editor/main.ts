@@ -64,13 +64,12 @@ async function renderWorkspace(slug: string): Promise<void> {
 
 const workspaceApi = {
   onHome: () => void renderHome(),
-  onRun: () => toast('Rodar o projeto chega junto do Map Editor (R3).', 'info'),
+  onRun: () => toast('Abra um mapa e use o botão Playtest (T) para rodar.', 'info'),
   onToggleTheme: () => {
     theme = toggleTheme()
     if (activeSlug) void renderWorkspace(activeSlug)
   },
-  onOpenMap: (path: string) =>
-    toast(`Map Editor (R3) ainda não abre "${path}".`, 'info'),
+  onOpenMap: (path: string) => toast(`Mapa "${path}" abrirá na aba Mapas.`, 'info'),
   onRefresh: () => (activeSlug ? renderWorkspace(activeSlug) : renderHome()),
 }
 
